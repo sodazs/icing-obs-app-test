@@ -11,7 +11,6 @@ class IceObservationApp {
             this.initializeDateTime();
             this.bindEvents();
             storage.loadHistory();
-            transfer.init();
         });
     }
 

@@ -2,7 +2,7 @@ const transfer = {
     records() { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); },
     init() {
         const by=id=>document.getElementById(id);
-        by('version-label').textContent=TEST_MODE?' · V2.0 测试':' · V2.0';
+        by('version-label').textContent=TEST_MODE?' · V2.0.1 测试':' · V2.0.1';
         by('export-hint').textContent=(TEST_MODE?'测试数据与正式数据隔离。':'数据仅保存在本机。')+(/MicroMessenger/i.test(navigator.userAgent)?' 微信无法下载时，请备份后在系统浏览器恢复。':' 建议定期备份。');
         by('copy-table-btn').onclick=()=>this.table();
         by('backup-btn').onclick=()=>this.backup();
@@ -43,3 +43,14 @@ const transfer = {
         localStorage.setItem(STORAGE_KEY,JSON.stringify(current));return {added,skipped:data.records.length-added};
     }
 };
+
+// Independent initialization, even if the main application fails.
+function initTransferTools() {
+    try { transfer.init(); } catch (error) {
+        console.error('Transfer initialization failed', error);
+        const hint = document.getElementById('export-hint');
+        if (hint) hint.textContent = '数据工具初始化失败：' + error.message;
+    }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTransferTools);
+else initTransferTools();
