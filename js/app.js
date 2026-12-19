@@ -39,6 +39,12 @@ class IceObservationApp {
         document.getElementById('clear-history-btn').addEventListener('click', () => storage.clearHistory());
 
         // Image upload
+        document.getElementById('cameraInput').addEventListener('change',e=>images.handleImageUpload(e.target));
+        document.getElementById('photo-close').onclick=()=>document.getElementById('photo-view').hidden=true;
+        document.getElementById('archive-btn').onclick=()=>archive.prepare();
+        document.getElementById('archive-ready').onclick=()=>archive.send();
+        document.getElementById('select-all').onchange=e=>document.querySelectorAll('.archive-select').forEach(x=>x.checked=e.target.checked);
+        document.getElementById('backup-file').onchange=async e=>{try{const f=e.target.files[0];if(f){await transfer.restore(await f.text());storage.loadHistory();utils.showToast('恢复完成');}}catch(err){alert(err.message);}finally{e.target.value='';}};
         document.getElementById('photoInput').addEventListener('change', (e) => images.handleImageUpload(e.target));
     }
 
@@ -56,15 +62,17 @@ class IceObservationApp {
         }
     }
 
-    saveRecord() {
+    async saveRecord() {
+        if(this.saving||images.busy||document.getElementById("save-btn").disabled)return;
         {
             const success = calculations.calculateIce();
             if (!success) return;
         }
 
+        this.saving=true;
         try {
             const record = {
-                id: Date.now(),
+                id: Math.max(Date.now(), ...transfer.records().map(r=>r.id+1)),
                 timestamp: document.getElementById('recordTime').value,
                 iceType: document.getElementById('iceType').value,
                 env: {
@@ -86,10 +94,11 @@ class IceObservationApp {
                     lng: document.getElementById('longitude').value,
                     desc: document.getElementById('locationDesc').value
                 },
-                images: this.currentImages
+                photoCount: this.currentImages.length
             };
 
-            storage.saveRecord(record);
+            if(record.photoCount)await photos.put(record.id,this.currentImages.slice());
+            try{storage.saveRecord(record);}catch(e){if(record.photoCount)await photos.remove(record.id).catch(()=>{});throw e;}
             this.simulateUpload(record);
 
         } catch (e) {
@@ -98,7 +107,7 @@ class IceObservationApp {
             } else {
                 alert('保存失败: ' + e.message);
             }
-        }
+        } finally { this.saving=false; }
     }
 
     simulateUpload(data) {
@@ -117,6 +126,7 @@ class IceObservationApp {
     }
 
     resetForm() {
+        if(images.busy||this.saving)return;
         document.getElementById('measureForm').reset();
         document.getElementById('resultArea').classList.add('hidden');
         this.currentImages = [];

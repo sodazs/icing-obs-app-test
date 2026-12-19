@@ -30,7 +30,7 @@
         }  
     </script>
     <!-- Internal Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=2.0.1">
+    <link rel="stylesheet" href="styles/main.css?v=2.1.0-test">
 </head>
 <body class="bg-slate-100 min-h-screen pb-10">
     <!-- Header -->
@@ -64,25 +64,11 @@
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-camera mr-2"></i>位置定位</h2>
                 
-                <!-- <div class="mb-4">
-                    <label class="block mb-2 text-sm font-medium text-gray-900" for="file_input">添加现场照片</label>
-                    <div class="flex items-center gap-2">
-                        <label class="cursor-pointer bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-2 px-4 rounded shadow-sm inline-flex items-center transition">
-                            <i class="fa-solid fa-images mr-2 text-power-blue"></i> 选择图片
-                            <input id="photoInput" type="file" accept="image/*" multiple class="hidden">
-                        </label>
-                        <span class="text-xs text-gray-500">支持批量选择，多次选择可追加。</span>
-                    </div>
-                </div> -->
-
-                <!-- Gallery Area -->
-                <!-- <div id="galleryContainer" class="hidden">
-                    <h3 class="text-sm font-semibold text-gray-600 mb-2">已选图片 (<span id="imgCount">0</span>)</h3>
-                    <div id="imageGallery" class="gallery-grid mb-4"> -->
-                        <!-- Images will be inserted here -->
-                    <!-- </div>
-                </div> -->
-
+                <div class="mb-4"><h3>现场照片（可选，最多6张）</h3>
+                <label>现场拍照 <input id="cameraInput" type="file" accept="image/*" capture="environment"></label>
+                <label>选择相册 <input id="photoInput" type="file" accept="image/*" multiple></label>
+                <p class="text-xs">照片自动压缩，原图请另行保留。</p>
+                <div id="galleryContainer" class="hidden"><span id="imgCount">0</span> 张<div id="imageGallery" class="gallery-grid"></div></div></div>
                 <div class="bg-gray-50 p-3 rounded border border-gray-200">
                     <div class="flex justify-between items-center mb-2">
                         <span class="font-bold text-sm text-gray-700">地理位置</span>
@@ -266,13 +252,13 @@
 
                 <div class="export-tools">
                     <button id="copy-table-btn">复制表格</button><button id="backup-btn">备份数据</button><button id="restore-btn">恢复数据</button>
-                    <p id="export-hint">数据工具正在初始化；若提示一直存在，请刷新网页。</p>
+                    <button id="archive-btn">生成所选完整资料 ZIP</button><button id="archive-ready" hidden>保存/分享已生成 ZIP</button><label><input id="select-all" type="checkbox" checked> 全选记录</label><label>导入备份文件 <input id="backup-file" type="file" accept=".json,application/json"></label><p id="export-hint">数据工具正在初始化；若提示一直存在，请刷新网页。</p>
                 </div>
                 <div class="history-scroll overflow-x-auto">
                     <table class="min-w-full text-sm text-left text-gray-500">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">
                             <tr>
-                                <th class="px-4 py-3">时间</th>
+                                <th>选择</th><th class="px-4 py-3">时间</th>
                                 <th class="px-4 py-3">类别</th>
                                 <th class="px-4 py-3">塔号/位置</th>
                                 <th class="px-4 py-3">密度(g/cm³)</th>
@@ -300,16 +286,19 @@
       <div class="export-tools"><button id="transfer-copy">复制内容</button><button id="transfer-import">合并恢复</button><button id="transfer-close">关闭</button></div>
       </div>
     </div>
+    <div id="photo-view" hidden style="position:fixed;inset:0;background:white;overflow:auto;z-index:9999;padding:16px"><button id="photo-close">关闭照片</button><div id="photo-view-body"></div></div>
     <!-- Notification Toast -->
     <div id="toast" class="toast">操作成功</div>
     <!-- internal Dependencies -->
-    <script src="js/config.js?v=2.0.1"></script>
-    <script src="js/calculations.js?v=2.0.1"></script>
-    <script src="js/weather.js?v=2.0.1"></script>
-    <script src="js/images.js?v=2.0.1"></script>
-    <script src="js/storage.js?v=2.0.1"></script>
-    <script src="js/exports.js?v=2.0.1"></script>
-    <script src="js/transfer.js?v=2.0.1"></script>
-    <script src="js/app.js?v=2.0.1"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
+    <script src="js/config.js?v=2.1.0-test"></script>
+    <script src="js/calculations.js?v=2.1.0-test"></script>
+    <script src="js/weather.js?v=2.1.0-test"></script>
+    <script src="js/photos.js?v=2.1.0"></script>
+    <script src="js/archive.js?v=2.1.0"></script>
+    <script src="js/images.js?v=2.1.0-test"></script>
+    <script src="js/storage.js?v=2.1.0-test"></script>
+    <script src="js/exports.js?v=2.1.0-test"></script>
+    <script src="js/transfer.js?v=2.1.0-test"></script>
+    <script src="js/app.js?v=2.1.0-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
 </body>
 </html>

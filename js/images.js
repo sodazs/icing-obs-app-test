@@ -1,19 +1,9 @@
 // Image and location handling
 const images = {
-    handleImageUpload(input) {
-        if (input.files && input.files.length > 0) {
-            Array.from(input.files).forEach((file) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const base64 = e.target.result;
-                    app.currentImages.push(base64);
-                    images.renderGallery();
-                    images.checkExifForLocation(base64);
-                }
-                reader.readAsDataURL(file);
-            });
-            input.value = '';
-        }
+    async handleImageUpload(input) {
+        if(this.busy || app.saving)return;
+        this.busy=true;const files=Array.from(input.files||[]);input.value='';
+        try{for(const file of files.slice(0,Math.max(0,6-app.currentImages.length))){try{app.currentImages.push(await photos.compress(file));this.renderGallery();}catch(e){alert(e.message);}}if(files.length && app.currentImages.length>=6)utils.showToast('最多6张照片');}finally{this.busy=false;}
     },
 
     removeImage(index) {
