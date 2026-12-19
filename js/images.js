@@ -3,9 +3,12 @@ const images = {
     async handleImageUpload(input) {
         if(this.busy || app.saving)return;
         this.busy=true;const files=Array.from(input.files||[]);input.value='';
-        try{for(const file of files.slice(0,Math.max(0,6-app.currentImages.length))){try{app.currentImages.push(await photos.compress(file));this.renderGallery();}catch(e){alert(e.message);}}if(files.length && app.currentImages.length>=6)utils.showToast('最多6张照片');}finally{this.busy=false;}
+        const status=document.getElementById('photo-status');
+        try {const batch=files.slice(0,Math.max(0,6-app.currentImages.length));let failed=0;for(let i=0;i<batch.length;i++){status.textContent=`正在处理 ${i+1}/${batch.length} 张照片…`;try{await this.readOriginalGPS(batch[i]);app.currentImages.push(await photos.compress(batch[i]));this.renderGallery();}catch(e){failed++;console.warn(e);}}status.textContent=`已添加 ${app.currentImages.length}/6 张${failed?'，'+failed+' 张读取失败':''}。原图请另行保留。`; }finally{this.busy=false;}
     },
-
+    validCoords(){const a=document.getElementById('latitude').value.trim(),b=document.getElementById('longitude').value.trim();return a!==''&&b!==''&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))&&Math.abs(Number(a))<=90&&Math.abs(Number(b))<=180;},
+    async readOriginalGPS(file){if(this.validCoords()||typeof EXIF==='undefined')return;try{const tags=EXIF.readFromBinaryFile(await file.arrayBuffer());if(!tags||!tags.GPSLatitude||!tags.GPSLongitude||!['N','S'].includes(tags.GPSLatitudeRef)||!['E','W'].includes(tags.GPSLongitudeRef)||this.validCoords()||this.locating)return;const cv=(v,r)=>utils.convertDMSToDD(Number(v[0]),Number(v[1]),Number(v[2]),r);const lat=cv(tags.GPSLatitude,tags.GPSLatitudeRef),lng=cv(tags.GPSLongitude,tags.GPSLongitudeRef);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){this.updateLocationInputs(lat,lng,'照片GPS');this.status('照片原始GPS坐标，请核对是否为当前观测点。');}}catch(e){console.debug('无可用照片GPS',e);}},
+    status(msg){document.getElementById('location-status').textContent=msg;},
     removeImage(index) {
         app.currentImages.splice(index, 1);
         images.renderGallery();
@@ -40,101 +43,13 @@ const images = {
         }
     },
 
-    checkExifForLocation(base64) {
-        if (document.getElementById('latitude').value) return;
-
-        const tempImg = new Image();
-        tempImg.src = base64;
-        tempImg.onload = function() {
-            EXIF.getData(tempImg, function() {
-                const lat = EXIF.getTag(this, "GPSLatitude");
-                const lon = EXIF.getTag(this, "GPSLongitude");
-                const latRef = EXIF.getTag(this, "GPSLatitudeRef");
-                const lonRef = EXIF.getTag(this, "GPSLongitudeRef");
-
-                if (lat && lon) {
-                    const latDD = utils.convertDMSToDD(lat[0], lat[1], lat[2], latRef);
-                    const lonDD = utils.convertDMSToDD(lon[0], lon[1], lon[2], lonRef);
-                    images.updateLocationInputs(latDD, lonDD, "图片EXIF");
-                    utils.showToast("已从图片提取位置");
-                }
-            });
-        };
-    },
-
-    getCurrentLocation() {
-        if (navigator.geolocation) {
-            utils.showToast("正在获取定位...");
-            
-            const options = {
-                timeout: 15000, // 延长到15秒
-                enableHighAccuracy: false, // 改为false，降低要求
-                maximumAge: 60000 // 使用1分钟内的缓存位置
-            };
-            
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    images.updateLocationInputs(lat, lng, "浏览器定位");
-                    utils.showToast(`定位成功: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-                },
-                (error) => {
-                    let errorMessage = "定位失败";
-                    
-                    switch(error.code) {
-                        case error.PERMISSION_DENIED:
-                            errorMessage = "定位权限被拒绝，请检查浏览器设置或手动输入位置";
-                            break;
-                        case error.POSITION_UNAVAILABLE:
-                            errorMessage = "无法获取位置信息，请检查网络连接或手动输入";
-                            // 提供手动定位选项
-                            this.suggestManualLocation();
-                            break;
-                        case error.TIMEOUT:
-                            errorMessage = "定位超时，请重试或手动输入位置";
-                            break;
-                        default:
-                            errorMessage = "定位服务不可用，请手动输入位置";
-                            break;
-                    }
-                    
-                    utils.showToast(errorMessage);
-                    console.warn("定位错误详情:", error);
-                    
-                    // 降级方案：使用IP定位
-                    this.fallbackToIPLocation();
-                },
-                options
-            );
-        } else {
-            utils.showToast("浏览器不支持地理定位，请手动输入位置");
-        }
-    },
-
-    // 降级方案：使用IP定位
-    async fallbackToIPLocation() {
-        try {
-            utils.showToast("尝试通过IP获取大致位置...");
-            const response = await fetch('https://ipapi.co/json/');
-            const data = await response.json();
-            
-            if (data.latitude && data.longitude) {
-                images.updateLocationInputs(data.latitude, data.longitude, "IP定位");
-                utils.showToast("已通过IP获取大致位置");
-            }
-        } catch (ipError) {
-            console.log("IP定位也失败了:", ipError);
-            // 最终降级：使用默认位置或保持空白
-        }
-    },
-    // 提供手动定位建议
-    suggestManualLocation() {
-        const descInput = document.getElementById('locationDesc');
-        if (!descInput.value) {
-            descInput.placeholder = "请手动输入塔号或位置描述";
-            descInput.focus();
-        }
+    async getCurrentLocation(){
+        if(this.locating)return;
+        if(!navigator.geolocation){this.status('浏览器不支持定位，请手动输入坐标。');return;}
+        if(document.visibilityState==='hidden'){this.status('请返回网页后重新定位。');return;}
+        this.locating=true;const btn=document.getElementById('location-btn');btn.disabled=true;
+        const request=options=>new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,options));
+        try{this.status('正在获取定位…');let pos;try{pos=await request({enableHighAccuracy:true,timeout:18000,maximumAge:0});}catch(e){if(e.code===1)throw e;this.status('首次定位失败，正在尝试普通精度定位…');pos=await request({enableHighAccuracy:false,timeout:20000,maximumAge:60000});}const c=pos.coords;this.updateLocationInputs(c.latitude,c.longitude,'浏览器定位');this.status(`定位成功，精度约 ${Math.round(c.accuracy)} 米${c.accuracy>100?'，请核对坐标':''}。`);}catch(e){this.status(({1:'定位权限被拒绝',2:'位置服务暂不可用',3:'定位超时'})[e.code]||'定位失败');this.status(document.getElementById('location-status').textContent+'；请重试或手动输入。原坐标未覆盖。');}finally{this.locating=false;btn.disabled=false;}
     },
     updateLocationInputs(lat, lng, source) {
         document.getElementById('latitude').value = parseFloat(lat).toFixed(6);

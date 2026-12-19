@@ -16,7 +16,7 @@ const storage = {
         
         if (history.length === 0) {
             emptyState.classList.remove('hidden');
-            return;
+            archive.summary();return;
         } else {
             emptyState.classList.add('hidden');
         }
@@ -46,7 +46,7 @@ const storage = {
             });
             
             tbody.appendChild(tr);
-        });
+        });archive.summary();
     },
 
     deleteRecord(id) {

@@ -1,7 +1,7 @@
 // Export functionality
 const exports = {
     exportExcel() {
-        const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const history = archive.selected();
         if (history.length === 0) { utils.showToast('无数据可导出'); return; }
 
         if (typeof XLSX === 'undefined' || !XLSX.utils) { transfer.table(); return; }
@@ -15,7 +15,7 @@ const exports = {
 
 
     exportPDF() {
-        const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const history = archive.selected();
         if (history.length === 0) { utils.showToast('无数据可导出'); return; }
         const { jsPDF } = window.jspdfapplyPlugin;
         // applyPlugin(jsPDF);
@@ -35,7 +35,7 @@ const exports = {
     },
 
     exportKML() {
-        const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const history = archive.selected();
         if (history.length === 0) { utils.showToast('无数据可导出'); return; }
 
         let kmlContent = `<?xml version="1.0" encoding="UTF-8"?>
@@ -52,10 +52,10 @@ const exports = {
 
         let hasValidCoords = false;
         history.forEach(item => {
-            const lat = parseFloat(item.location.lat);
-            const lng = parseFloat(item.location.lng);
+            const lat = Number(item.location.lat);
+            const lng = Number(item.location.lng);
             
-            if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat)<=90 && Math.abs(lng)<=180) {
+            if (validPoint(item)) {
                 hasValidCoords = true;
                 const name = item.location.desc || `观测点 ${item.id}`;
                 const desc = `
@@ -119,6 +119,7 @@ async function deliverFile(blob, filename) {
                 utils.showToast('已交给系统分享'); return;
             }
         } catch(e) { if(e.name==='AbortError') return; }
+        document.getElementById('export-dialog').hidden=true;
         transfer.backup('微信可能不支持文件分享。请复制备份，在系统浏览器打开同一测试网页，恢复后再导出。');
         return;
     }

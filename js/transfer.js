@@ -2,7 +2,7 @@ const transfer = {
     records() { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); },
     init() {
         const by=id=>document.getElementById(id);
-        by('version-label').textContent=TEST_MODE?' · V2.1.0 测试':' · V2.1.0';
+        by('version-label').textContent=TEST_MODE?' · V2.1.1 测试':' · V2.1.1';
         by('export-hint').textContent=(TEST_MODE?'测试数据与正式数据隔离。':'数据仅保存在本机。')+(/MicroMessenger/i.test(navigator.userAgent)?' 微信无法下载时，请备份后在系统浏览器恢复。':' 建议定期备份。');
         by('copy-table-btn').onclick=()=>this.table();
         by('backup-btn').onclick=()=>this.backup();
@@ -26,7 +26,7 @@ const transfer = {
         try{this.open('备份数据',help,JSON.stringify({app:'icing-obs-app',version:1,records:await photos.portable(this.records())}));}catch(e){alert(e.message);}
     },
     table() {
-        const rows=exportRows(this.records());if(!rows.length){utils.showToast('无数据可复制');return;}
+        const rows=exportRows(archive.selected());if(!rows.length){utils.showToast('无数据可复制');return;}
         const cell=v=>{let s=String(v??'').replace(/[\t\r\n]/g,' ');return /^[=+@-]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s)?"'"+s:s;};
         this.open('复制表格','复制后粘贴到 WPS 或 Excel。若 Excel 库未加载，也可使用此方式。',[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.map(cell).join('\t')).join('\n'));
     },

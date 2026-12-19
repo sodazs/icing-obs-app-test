@@ -30,7 +30,7 @@
         }  
     </script>
     <!-- Internal Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=2.1.0-test">
+    <link rel="stylesheet" href="styles/main.css?v=2.1.1-test">
 </head>
 <body class="bg-slate-100 min-h-screen pb-10">
     <!-- Header -->
@@ -62,13 +62,8 @@
         <div id="view-record" class="block animate-fade-in">
             <!-- Section 1: Location -->
             <div class="bg-white rounded-lg shadow p-4 mb-4">
-                <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-camera mr-2"></i>位置定位</h2>
+                <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-location-dot mr-2"></i>位置定位</h2>
                 
-                <div class="mb-4"><h3>现场照片（可选，最多6张）</h3>
-                <label>现场拍照 <input id="cameraInput" type="file" accept="image/*" capture="environment"></label>
-                <label>选择相册 <input id="photoInput" type="file" accept="image/*" multiple></label>
-                <p class="text-xs">照片自动压缩，原图请另行保留。</p>
-                <div id="galleryContainer" class="hidden"><span id="imgCount">0</span> 张<div id="imageGallery" class="gallery-grid"></div></div></div>
                 <div class="bg-gray-50 p-3 rounded border border-gray-200">
                     <div class="flex justify-between items-center mb-2">
                         <span class="font-bold text-sm text-gray-700">地理位置</span>
@@ -79,21 +74,26 @@
                     <div class="grid grid-cols-2 gap-2 text-sm">
                         <div class="input-group">
                             <label>纬度</label>
-                            <input type="text" id="latitude" class="bg-gray-100">
+                            <input inputmode="decimal" type="text" id="latitude" class="bg-gray-100">
                         </div>
                         <div class="input-group">
                             <label>经度</label>
-                            <input type="text" id="longitude" class="bg-gray-100">
+                            <input inputmode="decimal" type="text" id="longitude" class="bg-gray-100">
                         </div>
                         <div class="col-span-2 input-group">
                             <label>位置描述</label>
                             <input type="text" id="locationDesc" placeholder="手动输入塔号或地名">
                         </div>
                     </div>
+                    <p id="location-status" class="status" role="status">等待获取位置，也可手动输入坐标。</p>
                 </div>
             </div>
-            
-            
+            <section class="bg-white rounded-lg shadow p-4 mb-4">
+              <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-camera mr-2"></i>现场照片 <span class="text-sm text-gray-500">（选填，最多6张）</span></h2>
+              <div class="photo-actions"><label class="action primary"><i class="fa-solid fa-camera"></i> 现场拍照<input id="cameraInput" type="file" accept="image/*" capture="environment"></label><label class="action"><i class="fa-solid fa-images"></i> 选择相册<input id="photoInput" type="file" accept="image/*" multiple></label></div>
+              <p id="photo-status" class="status" role="status">照片自动压缩，原图请另行保留。</p>
+              <div id="galleryContainer" class="hidden"><span id="imgCount">0</span>/6 张<div id="imageGallery" class="gallery-grid"></div></div>
+            </section>
             <!-- Section 2: Basic Info with Weather API -->
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <div class="flex justify-between items-center mb-3 border-b pb-2">
@@ -221,7 +221,7 @@
             <!-- Submit Buttons -->
             <div class="pb-8">
                 <button id="save-btn" class="w-full bg-power-blue hover:bg-blue-800 text-white font-bold py-3 px-4 rounded shadow-lg transition transform active:scale-95 mb-4">
-                    <i class="fa-solid fa-cloud-arrow-up mr-2"></i> 保存并上传记录
+                    <i class="fa-solid fa-cloud-arrow-up mr-2"></i> 保存观测记录
                 </button>
                 <button id="reset-btn" class="w-full bg-white border border-gray-300 text-gray-600 font-bold py-2 px-4 rounded shadow hover:bg-gray-50">
                     重置表单
@@ -232,28 +232,16 @@
         <!-- HISTORY TAB -->
         <div id="view-history" class="hidden animate-fade-in">
             <div class="bg-white rounded-lg shadow p-4">
-                <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-2">
-                    <h2 class="text-lg font-bold text-gray-800">历史观测记录</h2>
-                    <div class="flex flex-wrap gap-2">
-                        <button id="export-excel-btn" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">
-                            <i class="fa-solid fa-file-excel mr-1"></i> Excel
-                        </button>
-                        <!-- <button id="export-pdf-btn" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
-                            <i class="fa-solid fa-file-pdf mr-1"></i> PDF
-                        </button> -->
-                        <button id="export-kml-btn" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
-                            <i class="fa-solid fa-map-location-dot mr-1"></i> KML
-                        </button>
-                        <button id="clear-history-btn" class="bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600">
-                            <i class="fa-solid fa-trash mr-1"></i> 清空
-                        </button>
-                    </div>
-                </div>
-
-                <div class="export-tools">
-                    <button id="copy-table-btn">复制表格</button><button id="backup-btn">备份数据</button><button id="restore-btn">恢复数据</button>
-                    <button id="archive-btn">生成所选完整资料 ZIP</button><button id="archive-ready" hidden>保存/分享已生成 ZIP</button><label><input id="select-all" type="checkbox" checked> 全选记录</label><label>导入备份文件 <input id="backup-file" type="file" accept=".json,application/json"></label><p id="export-hint">数据工具正在初始化；若提示一直存在，请刷新网页。</p>
-                </div>
+                <h2 class="text-lg font-bold text-power-blue mb-3">历史观测记录</h2>
+                <div class="selection-bar"><label><input id="select-all" type="checkbox" checked> 全选记录</label><span id="selection-summary" role="status"></span></div>
+                <section class="export-center">
+                  <h3>资料导出</h3>
+                  <button id="archive-btn" class="action primary full">一键导出完整资料 <small>Excel · KMZ · 照片 · 备份</small></button>
+                  <div class="photo-actions"><button id="export-excel-btn" class="action">导出 Excel</button><button id="kmz-btn" class="action">导出 KMZ（图文）</button></div>
+                  <details><summary>更多导出方式</summary><div class="photo-actions"><button id="export-kml-btn" class="action">普通 KML</button><button id="photo-export-btn" class="action">单独导出照片</button><button id="copy-table-btn" class="action">复制表格</button></div></details>
+                  <p id="export-hint" class="status" hidden></p>
+                </section>
+                <details class="export-center"><summary>数据管理</summary><div class="photo-actions"><button id="backup-btn" class="action">完整备份（含照片）</button><button id="restore-btn" class="action">粘贴恢复</button><label class="action">导入备份文件<input id="backup-file" type="file" accept=".json,application/json"></label><button id="clear-history-btn" class="action danger">清空历史记录</button></div></details>
                 <div class="history-scroll overflow-x-auto">
                     <table class="min-w-full text-sm text-left text-gray-500">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">
@@ -280,6 +268,7 @@
         </div>
     </main>
 
+    <div id="export-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="export-title"><div class="transfer-card"><h2 id="export-title">导出资料</h2><p id="export-summary"></p><label id="kmz-option" hidden><input type="checkbox" id="include-kmz" checked> 完整资料中包含 KMZ（增加文件大小）</label><p id="export-progress" role="status"></p><div class="export-tools"><button id="export-generate">生成文件</button><button id="archive-ready" hidden>保存 / 分享文件</button><button id="export-close">关闭</button></div><details><summary>微信导出帮助</summary><p>如系统分享不可用，请在受信任设备间备份恢复后，使用系统浏览器导出。大批照片建议分批处理。</p></details></div></div>
     <div id="transfer-panel" hidden role="dialog" aria-modal="true" aria-labelledby="transfer-title">
       <div class="transfer-card"><h2 id="transfer-title"></h2><p id="transfer-help"></p>
       <textarea id="transfer-text" rows="8" spellcheck="false" aria-label="数据内容"></textarea>
@@ -290,15 +279,15 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">操作成功</div>
     <!-- internal Dependencies -->
-    <script src="js/config.js?v=2.1.0-test"></script>
-    <script src="js/calculations.js?v=2.1.0-test"></script>
-    <script src="js/weather.js?v=2.1.0-test"></script>
-    <script src="js/photos.js?v=2.1.0"></script>
-    <script src="js/archive.js?v=2.1.0"></script>
-    <script src="js/images.js?v=2.1.0-test"></script>
-    <script src="js/storage.js?v=2.1.0-test"></script>
-    <script src="js/exports.js?v=2.1.0-test"></script>
-    <script src="js/transfer.js?v=2.1.0-test"></script>
-    <script src="js/app.js?v=2.1.0-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
+    <script src="js/config.js?v=2.1.1-test"></script>
+    <script src="js/calculations.js?v=2.1.1-test"></script>
+    <script src="js/weather.js?v=2.1.1-test"></script>
+    <script src="js/photos.js?v=2.1.1"></script>
+    <script src="js/archive.js?v=2.1.1"></script>
+    <script src="js/images.js?v=2.1.1-test"></script>
+    <script src="js/storage.js?v=2.1.1-test"></script>
+    <script src="js/exports.js?v=2.1.1-test"></script>
+    <script src="js/transfer.js?v=2.1.1-test"></script>
+    <script src="js/app.js?v=2.1.1-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
 </body>
 </html>

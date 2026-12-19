@@ -41,9 +41,14 @@ class IceObservationApp {
         // Image upload
         document.getElementById('cameraInput').addEventListener('change',e=>images.handleImageUpload(e.target));
         document.getElementById('photo-close').onclick=()=>document.getElementById('photo-view').hidden=true;
-        document.getElementById('archive-btn').onclick=()=>archive.prepare();
+        document.getElementById('archive-btn').onclick=()=>archive.open('zip');
         document.getElementById('archive-ready').onclick=()=>archive.send();
-        document.getElementById('select-all').onchange=e=>document.querySelectorAll('.archive-select').forEach(x=>x.checked=e.target.checked);
+        document.getElementById('select-all').onchange=e=>{document.querySelectorAll('.archive-select').forEach(x=>x.checked=e.target.checked);archive.summary();};
+        document.getElementById('historyTableBody').addEventListener('change',()=>archive.summary());
+        document.getElementById('kmz-btn').onclick=()=>archive.open('kmz');
+        document.getElementById('photo-export-btn').onclick=()=>archive.open('photo');
+        document.getElementById('export-generate').onclick=()=>archive.prepare();
+        document.getElementById('export-close').onclick=()=>{document.getElementById('export-dialog').hidden=true;archive.blob=null;};
         document.getElementById('backup-file').onchange=async e=>{try{const f=e.target.files[0];if(f){await transfer.restore(await f.text());storage.loadHistory();utils.showToast('恢复完成');}}catch(err){alert(err.message);}finally{e.target.value='';}};
         document.getElementById('photoInput').addEventListener('change', (e) => images.handleImageUpload(e.target));
     }
