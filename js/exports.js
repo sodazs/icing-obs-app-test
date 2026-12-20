@@ -120,7 +120,7 @@ async function deliverFile(blob, filename) {
             }
         } catch(e) { if(e.name==='AbortError') return; }
         document.getElementById('export-dialog').hidden=true;
-        transfer.backup('微信可能不支持文件分享。请复制备份，在系统浏览器打开同一测试网页，恢复后再导出。');
+        transfer.backup('微信可能不支持文件分享。请复制备份，在系统浏览器打开同一网页，恢复后再导出。');
         return;
     }
     const url=URL.createObjectURL(blob), a=document.createElement('a');

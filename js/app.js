@@ -33,9 +33,9 @@ class IceObservationApp {
         document.getElementById('reset-btn').addEventListener('click', () => this.resetForm());
 
         // Export actions
-        document.getElementById('export-excel-btn').addEventListener('click', () => exports.exportExcel());
+        document.getElementById('export-excel-btn').addEventListener('click', () => archive.open('excel'));
         // document.getElementById('export-pdf-btn').addEventListener('click', () => exports.exportPDF());
-        document.getElementById('export-kml-btn').addEventListener('click', () => exports.exportKML());
+        document.getElementById('export-kml-btn').addEventListener('click', () => archive.open('kml'));
         document.getElementById('clear-history-btn').addEventListener('click', () => storage.clearHistory());
 
         // Image upload

@@ -30,7 +30,7 @@
         }  
     </script>
     <!-- Internal Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=2.1.1-test">
+    <link rel="stylesheet" href="styles/main.css?v=2.1.2-test">
 </head>
 <body class="bg-slate-100 min-h-screen pb-10">
     <!-- Header -->
@@ -237,11 +237,11 @@
                 <section class="export-center">
                   <h3>资料导出</h3>
                   <button id="archive-btn" class="action primary full">一键导出完整资料 <small>Excel · KMZ · 照片 · 备份</small></button>
-                  <div class="photo-actions"><button id="export-excel-btn" class="action">导出 Excel</button><button id="kmz-btn" class="action">导出 KMZ（图文）</button></div>
+                  <div class="photo-actions"><button id="export-excel-btn" class="action">导出 Excel</button><button id="kmz-btn" class="action">导出 KMZ（含照片）</button></div>
                   <details><summary>更多导出方式</summary><div class="photo-actions"><button id="export-kml-btn" class="action">普通 KML</button><button id="photo-export-btn" class="action">单独导出照片</button><button id="copy-table-btn" class="action">复制表格</button></div></details>
                   <p id="export-hint" class="status" hidden></p>
                 </section>
-                <details class="export-center"><summary>数据管理</summary><div class="photo-actions"><button id="backup-btn" class="action">完整备份（含照片）</button><button id="restore-btn" class="action">粘贴恢复</button><label class="action">导入备份文件<input id="backup-file" type="file" accept=".json,application/json"></label><button id="clear-history-btn" class="action danger">清空历史记录</button></div></details>
+                <details class="export-center"><summary>数据管理</summary><div class="photo-actions"><button id="backup-btn" class="action">完整备份（含照片）</button><button id="backup-copy-btn" class="action">复制备份文本</button><button id="restore-btn" class="action">粘贴恢复</button><label class="action">导入备份文件<input id="backup-file" type="file" accept=".json,application/json"></label><button id="clear-history-btn" class="action danger">清空历史记录</button></div></details>
                 <div class="history-scroll overflow-x-auto">
                     <table class="min-w-full text-sm text-left text-gray-500">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50">
@@ -279,15 +279,15 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">操作成功</div>
     <!-- internal Dependencies -->
-    <script src="js/config.js?v=2.1.1-test"></script>
-    <script src="js/calculations.js?v=2.1.1-test"></script>
-    <script src="js/weather.js?v=2.1.1-test"></script>
-    <script src="js/photos.js?v=2.1.1"></script>
-    <script src="js/archive.js?v=2.1.1"></script>
-    <script src="js/images.js?v=2.1.1-test"></script>
-    <script src="js/storage.js?v=2.1.1-test"></script>
-    <script src="js/exports.js?v=2.1.1-test"></script>
-    <script src="js/transfer.js?v=2.1.1-test"></script>
-    <script src="js/app.js?v=2.1.1-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
+    <script src="js/config.js?v=2.1.2-test"></script>
+    <script src="js/calculations.js?v=2.1.2-test"></script>
+    <script src="js/weather.js?v=2.1.2-test"></script>
+    <script src="js/photos.js?v=2.1.2"></script>
+    <script src="js/archive.js?v=2.1.2"></script>
+    <script src="js/images.js?v=2.1.2-test"></script>
+    <script src="js/storage.js?v=2.1.2-test"></script>
+    <script src="js/exports.js?v=2.1.2-test"></script>
+    <script src="js/transfer.js?v=2.1.2-test"></script>
+    <script src="js/app.js?v=2.1.2-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
 </body>
 </html>

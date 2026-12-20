@@ -2,10 +2,11 @@ const transfer = {
     records() { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); },
     init() {
         const by=id=>document.getElementById(id);
-        by('version-label').textContent=TEST_MODE?' · V2.1.1 测试':' · V2.1.1';
+        by('version-label').textContent=TEST_MODE?' · V2.1.2 测试':' · V2.1.2';
         by('export-hint').textContent=(TEST_MODE?'测试数据与正式数据隔离。':'数据仅保存在本机。')+(/MicroMessenger/i.test(navigator.userAgent)?' 微信无法下载时，请备份后在系统浏览器恢复。':' 建议定期备份。');
         by('copy-table-btn').onclick=()=>this.table();
-        by('backup-btn').onclick=()=>this.backup();
+        by('backup-btn').onclick=()=>archive.open('backup');
+        by('backup-copy-btn').onclick=()=>this.backup();
         by('restore-btn').onclick=()=>this.open('恢复数据','粘贴完整备份。合并时保留本机同 ID 记录，不覆盖。','',true);
         by('transfer-close').onclick=()=>{by('transfer-panel').hidden=true;by('transfer-text').value='';};
         by('transfer-copy').onclick=async()=>{
