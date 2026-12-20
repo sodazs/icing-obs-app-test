@@ -30,7 +30,7 @@
         }  
     </script>
     <!-- Internal Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=2.1.4-test">
+    <link rel="stylesheet" href="styles/main.css?v=2.1.5-test">
 </head>
 <body class="bg-slate-100 min-h-screen pb-10">
     <!-- Header -->
@@ -60,6 +60,7 @@
     <main class="container mx-auto p-4 max-w-4xl">
         <!-- RECORD DATA TAB -->
         <div id="view-record" class="block animate-fade-in">
+            <p id="point-status" class="status" role="status">新点位 · 待定位</p><p id="draft-status" class="status" role="status"></p>
             <!-- Section 1: Location -->
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-location-dot mr-2"></i>位置定位</h2>
@@ -80,7 +81,7 @@
                             <label>经度</label>
                             <input inputmode="decimal" type="text" id="longitude" class="bg-gray-100">
                         </div>
-                        <div class="col-span-2 input-group"><label>观测点海拔 (m)</label><input type="number" step="any" id="altitude" placeholder="定位时自动获取，也可手动填写"><small id="altitude-source" class="text-gray-500"></small></div>
+                        <div class="col-span-2 input-group"><label>观测点海拔 (m)</label><input inputmode="decimal" type="number" step="any" id="altitude" placeholder="定位时自动获取，也可手动填写"><small id="altitude-source" class="text-gray-500"></small></div>
                         <div class="col-span-2 input-group">
                             <label>位置描述</label>
                             <input type="text" id="locationDesc" placeholder="手动输入塔号或地名">
@@ -89,12 +90,7 @@
                     <p id="location-status" class="status" role="status">等待获取位置，也可手动输入坐标。</p>
                 </div>
             </div>
-            <section class="bg-white rounded-lg shadow p-4 mb-4">
-              <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-camera mr-2"></i>现场照片 <span class="text-sm text-gray-500">（选填，最多6张）</span></h2>
-              <div class="photo-actions"><label class="action primary"><i class="fa-solid fa-camera"></i> 现场拍照<input id="cameraInput" type="file" accept="image/*" capture="environment"></label><label class="action"><i class="fa-solid fa-images"></i> 选择相册<input id="photoInput" type="file" accept="image/*" multiple></label></div>
-              <p id="photo-status" class="status" role="status">照片自动压缩，原图请另行保留。</p>
-              <div id="galleryContainer" class="hidden"><span id="imgCount">0</span>/6 张<div id="imageGallery" class="gallery-grid"></div></div>
-            </section>
+
             <!-- Section 2: Basic Info with Weather API -->
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <div class="flex justify-between items-center mb-3 border-b pb-2">
@@ -111,11 +107,11 @@
                     </div>
                     <div class="input-group">
                         <label>气温 (°C)</label>
-                        <input type="number" step="0.1" id="temperature" placeholder="自动或手动输入">
+                        <input inputmode="decimal" type="number" step="0.1" id="temperature" placeholder="自动或手动输入">
                     </div>
                     <div class="input-group">
                         <label>风速 (m/s)</label>
-                        <input type="number" step="0.1" id="windSpeed" min="0" placeholder="自动或手动输入">
+                        <input inputmode="decimal" type="number" step="0.1" id="windSpeed" min="0" placeholder="自动或手动输入">
                     </div>
                     <div class="input-group">
                         <label>风向</label>
@@ -134,12 +130,18 @@
                 </div>
             </div>
 
+            <section class="bg-white rounded-lg shadow p-4 mb-4">
+              <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-camera mr-2"></i>现场照片 <span class="text-sm text-gray-500">（选填，最多6张）</span></h2>
+              <div class="photo-actions"><label class="action primary"><i class="fa-solid fa-camera"></i> 现场拍照<input id="cameraInput" type="file" accept="image/*" capture="environment"></label><label class="action"><i class="fa-solid fa-images"></i> 选择相册<input id="photoInput" type="file" accept="image/*" multiple></label></div>
+              <p id="photo-status" class="status" role="status">照片自动压缩，原图请另行保留。</p>
+              <div id="galleryContainer" class="hidden"><span id="imgCount">0</span>/6 张<div id="imageGallery" class="gallery-grid"></div></div>
+            </section>
             <!-- Section 3: Measurements -->
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-ruler-combined mr-2"></i>覆冰测量数据</h2>
                 <form id="measureForm">
                     <div class="input-group mb-3"><label>观测对象</label><div id="object-options" class="obs-options" role="group" aria-label="观测对象"><button type="button" data-object="观测架" aria-pressed="false">观测架</button><button type="button" data-object="树枝" aria-pressed="false">树枝</button><button type="button" data-object="拉线" aria-pressed="false">拉线</button><button type="button" data-object="其他" aria-pressed="false">其他</button></div><div id="object-note-wrap" hidden><label for="object-note">对象说明（选填）</label><input id="object-note" placeholder="例如：导线脱冰、塔材、护栏"></div></div>
-                    <div class="input-group mb-4"><label for="obs-height">观测高度（距地面，m）</label><div id="height-options" class="obs-options" role="group" aria-label="参考高度"><button type="button" data-height="0.5" aria-pressed="false"><strong>0.5m</strong><small>膝部</small></button><button type="button" data-height="1" aria-pressed="false"><strong>1m</strong><small>腰部</small></button><button type="button" data-height="1.5" aria-pressed="false"><strong>1.5m</strong><small>肩部</small></button><button type="button" data-height="2" aria-pressed="false"><strong>2m</strong><small>头顶以上</small></button><button type="button" data-height="5" aria-pressed="false"><strong>5m</strong><small>高处</small></button></div><div class="flex gap-2 mt-2"><input id="obs-height" type="number" min="0" step="any" placeholder="自定义高度（选填）"><button type="button" id="height-unknown" class="action">未知</button></div><small class="text-gray-500">人体部位仅供估算参考，可修改。脱落冰样填写原附着高度，无法判断留空。</small></div>
+                    <div class="input-group mb-4"><label for="obs-height">观测高度（距地面，m）</label><div id="height-options" class="obs-options" role="group" aria-label="参考高度"><button type="button" data-height="0.5" aria-pressed="false"><strong>0.5m</strong><small>膝部</small></button><button type="button" data-height="1" aria-pressed="false"><strong>1m</strong><small>腰部</small></button><button type="button" data-height="1.5" aria-pressed="false"><strong>1.5m</strong><small>肩部</small></button><button type="button" data-height="2" aria-pressed="false"><strong>2m</strong><small>头顶以上</small></button><button type="button" data-height="5" aria-pressed="false"><strong>5m</strong><small>高处</small></button></div><div class="flex gap-2 mt-2"><input id="obs-height" inputmode="decimal" type="number" min="0" step="any" placeholder="自定义高度（选填）"><button type="button" id="height-unknown" class="action">未知</button></div><small class="text-gray-500">人体部位仅供估算参考，可修改。脱落冰样填写原附着高度，无法判断留空。</small></div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- New Ice Type Field -->
                       <!-- <div class="input-group md:col-span-2"> -->
@@ -163,27 +165,27 @@
                         
                         <div class="input-group">
                             <label class="flex justify-between">覆冰长径 a (mm) <span class="text-red-500">*</span></label>
-                            <input type="number" id="longDiameter" step="0.1" required placeholder="垂直线路方向">
+                            <input inputmode="decimal" type="number" id="longDiameter" step="0.1" required placeholder="垂直线路方向">
                         </div>
                         <div class="input-group">
                             <label class="flex justify-between">覆冰短径 b (mm) <span class="text-red-500">*</span></label>
-                            <input type="number" id="shortDiameter" step="0.1" required placeholder="平行线路方向">
+                            <input inputmode="decimal" type="number" id="shortDiameter" step="0.1" required placeholder="平行线路方向">
                         </div>
                         <div class="input-group">
                             <label>附着物直径 (mm)</label>
-                            <input type="number" id="wireDiameter"  value="26.7" step="0.1" placeholder="导线/模拟导线直径">
+                            <input inputmode="decimal" type="number" id="wireDiameter"  value="26.7" step="0.1" placeholder="导线/模拟导线直径">
                         </div>
                         <div class="input-group">
                             <label>取样长度 L (cm)</label>
-                            <input type="number" id="iceLength" value="25" step="0.1" required>
+                            <input inputmode="decimal" type="number" id="iceLength" value="25" step="0.1" required>
                         </div>
                         <div class="input-group">
                             <label>覆冰总重 (g) <span class="text-red-500">*</span></label>
-                            <input type="number" id="totalWeight" step="1" required placeholder="冰+桶">
+                            <input inputmode="decimal" type="number" id="totalWeight" step="any" required placeholder="冰+桶">
                         </div>
                         <div class="input-group">
                             <label>容器重量 (g)</label>
-                            <input type="number" id="bucketWeight" value="0" step="1" placeholder="皮重">
+                            <input inputmode="decimal" type="number" id="bucketWeight" value="0" step="any" placeholder="皮重">
                         </div>
                     </div>
                 </form>
@@ -224,10 +226,10 @@
             <!-- Submit Buttons -->
             <div class="pb-8">
                 <button id="save-btn" class="w-full bg-power-blue hover:bg-blue-800 text-white font-bold py-3 px-4 rounded shadow-lg transition transform active:scale-95 mb-4">
-                    <i class="fa-solid fa-cloud-arrow-up mr-2"></i> 保存观测记录
+                    <i class="fa-solid fa-cloud-arrow-up mr-2"></i> 保存并结束本点
                 </button>
                 <button type="button" id="continue-btn" class="w-full bg-white border border-blue-600 text-blue-700 font-bold py-3 px-4 rounded mb-2">保存并继续测量</button>
-                <p id="batch-status" class="text-xs text-gray-500 mb-3" role="status">第1组 · 继续测量将保留基本信息，清空测量参数及照片。</p>
+                <p id="batch-status" class="text-xs text-gray-500 mb-3" role="status">第1组 · 继续测量将保留基本信息，保留固定参数，清空实测数据及照片。</p>
                 <button id="reset-btn" class="w-full bg-white border border-gray-300 text-gray-600 font-bold py-2 px-4 rounded shadow hover:bg-gray-50">
                     重置表单
                 </button>
@@ -284,16 +286,17 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">操作成功</div>
     <!-- internal Dependencies -->
-    <script src="js/config.js?v=2.1.4-test"></script>
-    <script src="js/calculations.js?v=2.1.4-test"></script>
-    <script src="js/weather.js?v=2.1.4-test"></script>
-    <script src="js/photos.js?v=2.1.4"></script>
-    <script src="js/archive.js?v=2.1.4"></script>
-    <script src="js/images.js?v=2.1.4-test"></script>
-    <script src="js/storage.js?v=2.1.4-test"></script>
-    <script src="js/exports.js?v=2.1.4-test"></script>
-    <script src="js/transfer.js?v=2.1.4-test"></script>
-    <script src="js/observation.js?v=2.1.4-test"></script>
-    <script src="js/app.js?v=2.1.4-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
+    <script src="js/config.js?v=2.1.5-test"></script>
+    <script src="js/calculations.js?v=2.1.5-test"></script>
+    <script src="js/weather.js?v=2.1.5-test"></script>
+    <script src="js/photos.js?v=2.1.5"></script>
+    <script src="js/archive.js?v=2.1.5"></script>
+    <script src="js/images.js?v=2.1.5-test"></script>
+    <script src="js/storage.js?v=2.1.5-test"></script>
+    <script src="js/exports.js?v=2.1.5-test"></script>
+    <script src="js/transfer.js?v=2.1.5-test"></script>
+    <script src="js/observation.js?v=2.1.5-test"></script>
+    <script src="js/draft.js?v=2.1.5"></script>
+    <script src="js/app.js?v=2.1.5-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
 </body>
 </html>

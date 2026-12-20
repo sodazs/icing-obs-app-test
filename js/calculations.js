@@ -8,7 +8,7 @@ const calculations = {
         const W_total_g = parseFloat(document.getElementById('totalWeight').value);
         const W_bucket_g = parseFloat(document.getElementById('bucketWeight').value) || 0;
 
-        if (!L_cm || !D_long_mm || !D_short_mm || isNaN(W_total_g)) {
+        if (![L_cm,D_long_mm,D_short_mm,W_total_g,D_wire_mm,W_bucket_g].every(Number.isFinite) || L_cm<=0 || D_long_mm<=0 || D_short_mm<=0 || W_total_g<0 || D_wire_mm<0 || W_bucket_g<0 || ["wireDiameter","bucketWeight"].some(id=>document.getElementById(id).value.trim()==="")) {
             utils.showToast('请填写所有带 * 号的必填项');
             return false;
         }
@@ -25,6 +25,7 @@ const calculations = {
         //const Radius_cm = D_eq_cm / 2;
         const Volume_mm3 = Math.PI * (D_long_mm*D_short_mm-Math.pow(D_wire_mm, 2))/4;
         
+        if(Volume_mm3<=0){utils.showToast("覆冰截面积必须大于零，请核对直径");return false;}
         let density = 0;
         if (Volume_mm3 > 0) {
             density = M_per_m / Volume_mm3;
@@ -56,5 +57,7 @@ const calculations = {
         };
         
         return true;
-    }
+    },
+    warnings(){const r=app.currentCalculations;const n=id=>Number(document.getElementById(id).value);const w=[];if(r.density>0.92)w.push('覆冰密度超过纯冰参考值0.92 g/cm³，请核对重量和单位');if(n('longDiameter')<n('wireDiameter')||n('shortDiameter')<n('wireDiameter'))w.push('覆冰外径小于附着物直径，请核对');return w;}
+
 }

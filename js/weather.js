@@ -1,6 +1,7 @@
 // Weather API functionality
 const weather = {
     async fetchWeather() {
+        const generation=images.generation||0;
         let lat = document.getElementById('latitude').value;
         let lon = document.getElementById('longitude').value;
 
@@ -11,10 +12,11 @@ const weather = {
             btn.disabled = true;
 
             try {
-                const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&wind_speed_unit=ms`;
                 const response = await fetch(url);
                 const data = await response.json();
 
+                if(generation!==(images.generation||0))return;
                 if (data.current_weather) {
                     document.getElementById('temperature').value = data.current_weather.temperature;
                     document.getElementById('windSpeed').value = data.current_weather.windspeed;
@@ -23,7 +25,7 @@ const weather = {
                     const direction = utils.getWindDirection(degrees);
                     document.getElementById('windDirection').value = direction;
                     
-                    utils.showToast("天气数据获取成功");
+                    app.envInherited=false;draft.save();utils.showToast("天气数据获取成功");
                 } else {
                     utils.showToast("无法获取当前天气数据");
                 }
@@ -43,7 +45,9 @@ const weather = {
                 utils.showToast("正在定位以获取天气...");
                 navigator.geolocation.getCurrentPosition(
                     async (position) => {
+                        if(generation!==(images.generation||0))return;
                         images.updateLocationInputs(position.coords.latitude, position.coords.longitude, "浏览器定位");
+                        observation.altitude(position.coords.altitude);draft.save();
                         await callApi(position.coords.latitude, position.coords.longitude);
                     },
                     (error) => {

@@ -2,7 +2,7 @@ const transfer = {
     records() { return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); },
     init() {
         const by=id=>document.getElementById(id);
-        by('version-label').textContent=TEST_MODE?' · V2.1.4 测试':' · V2.1.4';
+        by('version-label').textContent=TEST_MODE?' · V2.1.5 测试':' · V2.1.5';
         by('export-hint').textContent=(TEST_MODE?'测试数据与正式数据隔离。':'数据仅保存在本机。')+(/MicroMessenger/i.test(navigator.userAgent)?' 微信无法下载时，请备份后在系统浏览器恢复。':' 建议定期备份。');
         by('copy-table-btn').onclick=()=>this.table();
         by('backup-btn').onclick=()=>archive.open('backup');

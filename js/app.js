@@ -13,6 +13,8 @@ class IceObservationApp {
             this.bindEvents();
             observation.init();
             storage.loadHistory();
+            this.updateBatchStatus();
+            draft.init();
         });
     }
 
@@ -33,7 +35,7 @@ class IceObservationApp {
         document.getElementById('location-btn').addEventListener('click', () => images.getCurrentLocation());
         document.getElementById('save-btn').addEventListener('click', () => this.saveRecord());
         document.getElementById('continue-btn').addEventListener('click', () => this.saveRecord(true));
-        document.getElementById('reset-btn').addEventListener('click', () => this.resetForm());
+        document.getElementById('reset-btn').addEventListener('click', () => {if(confirm("清空当前未保存记录并开始新点位？"))this.resetForm();});
 
         // Export actions
         document.getElementById('export-excel-btn').addEventListener('click', () => archive.open('excel'));
@@ -73,9 +75,15 @@ class IceObservationApp {
     async saveRecord(keepGoing = false) {
         if(this.saving||images.busy||document.getElementById("save-btn").disabled)return;
         {
-            if(this.batch && ["wireDiameter","bucketWeight"].some(id=>document.getElementById(id).value.trim()==="")){utils.showToast("请填写线径及皮重，无皮重可填0");return;}
+            if(["wireDiameter","bucketWeight"].some(id=>document.getElementById(id).value.trim()==="")){utils.showToast("请填写线径及皮重，无皮重可填0");return;}
             const success = calculations.calculateIce();
             if (!success) return;
+            const warnings=calculations.warnings();
+            if(!images.validCoords())warnings.push('尚无有效定位，地图导出将跳过本条');
+            if(this.envInherited && ['temperature','windSpeed','windDirection'].some(id=>document.getElementById(id).value!==''))warnings.push('环境信息沿用上一点，请确认仍适用');
+            if(this.objectChanged)warnings.push('观测对象已变化，请确认线径、取样长度及皮重');
+            if(warnings.length&&!confirm(warnings.join('\n')+'\n确认保存？'))return;
+            this.confirmedWarnings=warnings;
         }
 
         this.saving=true;
@@ -110,6 +118,7 @@ class IceObservationApp {
                     altitude: observation.number('altitude'),
                     altitudeSource: observation.number('altitude')===null?'':observation.altitudeSource
                 },
+                qualityWarnings: this.confirmedWarnings,
                 photoCount: this.currentImages.length
             };
 
@@ -121,6 +130,7 @@ class IceObservationApp {
             this.batch={id:record.batchId,count:record.groupNo,pointKey};
             if(keepGoing){
                 this.clearMeasurements();
+                this.envInherited=false;this.objectChanged=false;
                 this.initializeDateTime();
                 this.updateBatchStatus();
                 utils.showToast(`第${record.groupNo}组已保存，可继续测量`);
@@ -137,16 +147,17 @@ class IceObservationApp {
             } else {
                 alert('保存失败: ' + e.message);
             }
-        } finally { this.saving=false; buttons.forEach(b=>b.disabled=false); }
+        } finally { this.saving=false; buttons.forEach(b=>b.disabled=false); draft.save(); }
     }
 
     updateBatchStatus() {
         const count=this.batch?.count||0;
-        document.getElementById('batch-status').textContent=`本点已保存 ${count} 组 · 当前第 ${count+1} 组。继续测量保留基本信息，清空测量参数及照片。`;
+        document.getElementById("point-status").textContent=(this.batch?`同点观测 · 第${count+1}组`:"新点位")+ (images.validCoords()?" · 坐标已填写":" · 待定位")+(this.envInherited?" · 环境待确认":"");
+        document.getElementById('batch-status').textContent=`本点已保存 ${count} 组 · 当前第 ${count+1} 组。继续测量保留基本信息，保留固定参数，清空实测数据及照片。`;
     }
 
     clearMeasurements() {
-        ['longDiameter','shortDiameter','wireDiameter','iceLength','totalWeight','bucketWeight'].forEach(id=>document.getElementById(id).value='');
+        ['longDiameter','shortDiameter','totalWeight'].forEach(id=>document.getElementById(id).value='');
         ['res-netWeight','res-netWeight-per-m','res-density','res-thickness'].forEach(id=>document.getElementById(id).innerText='');
         document.getElementById('resultArea').classList.add('hidden');
         this.currentCalculations=null;
@@ -159,6 +170,13 @@ class IceObservationApp {
     resetForm() {
         if(images.busy||this.saving)return;
         this.batch=null;
+        this.objectChanged=false;
+        this.envInherited=['temperature','windSpeed','windDirection'].some(id=>document.getElementById(id).value!=='');
+        images.generation=(images.generation||0)+1;
+        ['latitude','longitude','locationDesc'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('locationDesc').placeholder='手动输入塔号或地名';
+        images.status('新点位，请获取位置或手动输入坐标。');
+        this.initializeDateTime();
         this.updateBatchStatus();
         document.getElementById('measureForm').reset();
         observation.reset();
@@ -167,6 +185,7 @@ class IceObservationApp {
         images.renderGallery();
         document.getElementById('photoInput').value = '';
         this.currentCalculations = null;
+        draft.save();
     }
 }
 

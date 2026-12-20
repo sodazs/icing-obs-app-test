@@ -96,6 +96,7 @@ function exportRows(history) {
             时间: new Date(item.timestamp).toLocaleString(),
             覆冰类别: item.iceType,
             观测批次: item.batchId ?? "",
+            数据确认提示: (item.qualityWarnings||[]).join("；"),
             组号: item.groupNo ?? "",
             位置描述: item.location.desc,
             纬度: item.location.lat,
