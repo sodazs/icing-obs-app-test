@@ -95,6 +95,8 @@ function exportRows(history) {
         return history.map(item => ({
             时间: new Date(item.timestamp).toLocaleString(),
             覆冰类别: item.iceType,
+            观测批次: item.batchId ?? "",
+            组号: item.groupNo ?? "",
             位置描述: item.location.desc,
             纬度: item.location.lat,
             经度: item.location.lng,

@@ -3,6 +3,7 @@ class IceObservationApp {
     constructor() {
         this.currentCalculations = null;
         this.currentImages = [];
+        this.batch = null;
         this.init();
     }
 
@@ -31,6 +32,7 @@ class IceObservationApp {
         document.getElementById('calculate-btn').addEventListener('click', () => calculations.calculateIce());
         document.getElementById('location-btn').addEventListener('click', () => images.getCurrentLocation());
         document.getElementById('save-btn').addEventListener('click', () => this.saveRecord());
+        document.getElementById('continue-btn').addEventListener('click', () => this.saveRecord(true));
         document.getElementById('reset-btn').addEventListener('click', () => this.resetForm());
 
         // Export actions
@@ -68,15 +70,20 @@ class IceObservationApp {
         }
     }
 
-    async saveRecord() {
+    async saveRecord(keepGoing = false) {
         if(this.saving||images.busy||document.getElementById("save-btn").disabled)return;
         {
+            if(this.batch && ["wireDiameter","bucketWeight"].some(id=>document.getElementById(id).value.trim()==="")){utils.showToast("请填写线径及皮重，无皮重可填0");return;}
             const success = calculations.calculateIce();
             if (!success) return;
         }
 
         this.saving=true;
+        const buttons=["save-btn","continue-btn","reset-btn"].map(id=>document.getElementById(id));
+        buttons.forEach(b=>b.disabled=true);
         try {
+            const pointKey=JSON.stringify(["latitude","longitude","locationDesc"].map(id=>document.getElementById(id).value.trim()));
+            const active=this.batch?.pointKey===pointKey?this.batch:null;
             const record = {
                 id: Math.max(Date.now(), ...transfer.records().map(r=>r.id+1)),
                 timestamp: document.getElementById('recordTime').value,
@@ -106,10 +113,23 @@ class IceObservationApp {
                 photoCount: this.currentImages.length
             };
 
+            record.batchId=active?.id || "B"+record.id;
+            record.groupNo=active?active.count+1:1;
             if(record.photoCount)await photos.put(record.id,this.currentImages.slice());
             try{storage.saveRecord(record);}catch(e){if(record.photoCount)await photos.remove(record.id).catch(()=>{});throw e;}
             observation.remember(record.observation);
-            this.simulateUpload(record);
+            this.batch={id:record.batchId,count:record.groupNo,pointKey};
+            if(keepGoing){
+                this.clearMeasurements();
+                this.initializeDateTime();
+                this.updateBatchStatus();
+                utils.showToast(`第${record.groupNo}组已保存，可继续测量`);
+            }else{
+                this.saving=false;
+                this.resetForm();
+                this.switchTab("history");
+                utils.showToast("已保存到本机（未上传）");
+            }
 
         } catch (e) {
             if (e.name === 'QuotaExceededError') {
@@ -117,26 +137,29 @@ class IceObservationApp {
             } else {
                 alert('保存失败: ' + e.message);
             }
-        } finally { this.saving=false; }
+        } finally { this.saving=false; buttons.forEach(b=>b.disabled=false); }
     }
 
-    simulateUpload(data) {
-        const btn = document.getElementById('save-btn');
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 保存中...';
-        btn.disabled = true;
+    updateBatchStatus() {
+        const count=this.batch?.count||0;
+        document.getElementById('batch-status').textContent=`本点已保存 ${count} 组 · 当前第 ${count+1} 组。继续测量保留基本信息，清空测量参数及照片。`;
+    }
 
-        setTimeout(() => {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-            utils.showToast("已保存到本机（未上传）");
-            this.resetForm();
-            this.switchTab('history');
-        }, 1000);
+    clearMeasurements() {
+        ['longDiameter','shortDiameter','wireDiameter','iceLength','totalWeight','bucketWeight'].forEach(id=>document.getElementById(id).value='');
+        ['res-netWeight','res-netWeight-per-m','res-density','res-thickness'].forEach(id=>document.getElementById(id).innerText='');
+        document.getElementById('resultArea').classList.add('hidden');
+        this.currentCalculations=null;
+        this.currentImages=[];
+        images.renderGallery();
+        ['photoInput','cameraInput'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('photo-status').textContent='照片自动压缩，原图请另行保留。';
     }
 
     resetForm() {
         if(images.busy||this.saving)return;
+        this.batch=null;
+        this.updateBatchStatus();
         document.getElementById('measureForm').reset();
         observation.reset();
         document.getElementById('resultArea').classList.add('hidden');
