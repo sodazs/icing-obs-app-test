@@ -30,7 +30,7 @@
         }  
     </script>
     <!-- Internal Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=2.1.2-test">
+    <link rel="stylesheet" href="styles/main.css?v=2.1.3-test">
 </head>
 <body class="bg-slate-100 min-h-screen pb-10">
     <!-- Header -->
@@ -80,6 +80,7 @@
                             <label>经度</label>
                             <input inputmode="decimal" type="text" id="longitude" class="bg-gray-100">
                         </div>
+                        <div class="col-span-2 input-group"><label>观测点海拔 (m)</label><input type="number" step="any" id="altitude" placeholder="定位时自动获取，也可手动填写"><small id="altitude-source" class="text-gray-500"></small></div>
                         <div class="col-span-2 input-group">
                             <label>位置描述</label>
                             <input type="text" id="locationDesc" placeholder="手动输入塔号或地名">
@@ -137,6 +138,8 @@
             <div class="bg-white rounded-lg shadow p-4 mb-4">
                 <h2 class="text-lg font-bold text-power-blue mb-3 border-b pb-2"><i class="fa-solid fa-ruler-combined mr-2"></i>覆冰测量数据</h2>
                 <form id="measureForm">
+                    <div class="input-group mb-3"><label>观测对象</label><div id="object-options" class="obs-options" role="group" aria-label="观测对象"><button type="button" data-object="观测架" aria-pressed="false">观测架</button><button type="button" data-object="树枝" aria-pressed="false">树枝</button><button type="button" data-object="拉线" aria-pressed="false">拉线</button><button type="button" data-object="其他" aria-pressed="false">其他</button></div><div id="object-note-wrap" hidden><label for="object-note">对象说明（选填）</label><input id="object-note" placeholder="例如：导线脱冰、塔材、护栏"></div></div>
+                    <div class="input-group mb-4"><label for="obs-height">观测高度（距地面，m）</label><div id="height-options" class="obs-options" role="group" aria-label="参考高度"><button type="button" data-height="0.5" aria-pressed="false"><strong>0.5m</strong><small>膝部</small></button><button type="button" data-height="1" aria-pressed="false"><strong>1m</strong><small>腰部</small></button><button type="button" data-height="1.5" aria-pressed="false"><strong>1.5m</strong><small>肩部</small></button><button type="button" data-height="2" aria-pressed="false"><strong>2m</strong><small>头顶以上</small></button><button type="button" data-height="5" aria-pressed="false"><strong>5m</strong><small>高处</small></button></div><div class="flex gap-2 mt-2"><input id="obs-height" type="number" min="0" step="any" placeholder="自定义高度（选填）"><button type="button" id="height-unknown" class="action">未知</button></div><small class="text-gray-500">人体部位仅供估算参考，可修改。脱落冰样填写原附着高度，无法判断留空。</small></div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <!-- New Ice Type Field -->
                       <!-- <div class="input-group md:col-span-2"> -->
@@ -279,15 +282,16 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">操作成功</div>
     <!-- internal Dependencies -->
-    <script src="js/config.js?v=2.1.2-test"></script>
-    <script src="js/calculations.js?v=2.1.2-test"></script>
-    <script src="js/weather.js?v=2.1.2-test"></script>
-    <script src="js/photos.js?v=2.1.2"></script>
-    <script src="js/archive.js?v=2.1.2"></script>
-    <script src="js/images.js?v=2.1.2-test"></script>
-    <script src="js/storage.js?v=2.1.2-test"></script>
-    <script src="js/exports.js?v=2.1.2-test"></script>
-    <script src="js/transfer.js?v=2.1.2-test"></script>
-    <script src="js/app.js?v=2.1.2-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
+    <script src="js/config.js?v=2.1.3-test"></script>
+    <script src="js/calculations.js?v=2.1.3-test"></script>
+    <script src="js/weather.js?v=2.1.3-test"></script>
+    <script src="js/photos.js?v=2.1.3"></script>
+    <script src="js/archive.js?v=2.1.3"></script>
+    <script src="js/images.js?v=2.1.3-test"></script>
+    <script src="js/storage.js?v=2.1.3-test"></script>
+    <script src="js/exports.js?v=2.1.3-test"></script>
+    <script src="js/transfer.js?v=2.1.3-test"></script>
+    <script src="js/observation.js?v=2.1.3-test"></script>
+    <script src="js/app.js?v=2.1.3-test"></script>  <!-- app.js 最后加载，因为它依赖所有其他模块 -->
 </body>
 </html>

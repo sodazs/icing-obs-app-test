@@ -10,6 +10,7 @@ class IceObservationApp {
         document.addEventListener('DOMContentLoaded', () => {
             this.initializeDateTime();
             this.bindEvents();
+            observation.init();
             storage.loadHistory();
         });
     }
@@ -94,16 +95,20 @@ class IceObservationApp {
                     bucketW: document.getElementById('bucketWeight').value
                 },
                 results: this.currentCalculations,
+                observation: observation.data(),
                 location: {
                     lat: document.getElementById('latitude').value,
                     lng: document.getElementById('longitude').value,
-                    desc: document.getElementById('locationDesc').value
+                    desc: document.getElementById('locationDesc').value,
+                    altitude: observation.number('altitude'),
+                    altitudeSource: observation.number('altitude')===null?'':observation.altitudeSource
                 },
                 photoCount: this.currentImages.length
             };
 
             if(record.photoCount)await photos.put(record.id,this.currentImages.slice());
             try{storage.saveRecord(record);}catch(e){if(record.photoCount)await photos.remove(record.id).catch(()=>{});throw e;}
+            observation.remember(record.observation);
             this.simulateUpload(record);
 
         } catch (e) {
@@ -133,6 +138,7 @@ class IceObservationApp {
     resetForm() {
         if(images.busy||this.saving)return;
         document.getElementById('measureForm').reset();
+        observation.reset();
         document.getElementById('resultArea').classList.add('hidden');
         this.currentImages = [];
         images.renderGallery();

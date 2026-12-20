@@ -29,7 +29,7 @@ const storage = {
                 <td><input type="checkbox" class="archive-select" checked value="${escapeHTML(item.id)}"></td>
                 <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">${new Date(item.timestamp).toLocaleString()}</td>
                 <td class="px-4 py-3"><span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">${escapeHTML(item.iceType || '未分类')}</span></td>
-                <td class="px-4 py-3">${escapeHTML(item.location.desc || '未命名')}</td>
+                <td class="px-4 py-3">${escapeHTML(item.location.desc || '未命名')}<div class="text-xs text-gray-500">${escapeHTML([item.observation?.object,item.observation?.note,item.observation?.height==null?'':item.observation.height+' m',item.location.altitude==null?'':'海拔 '+item.location.altitude+' m'].filter(Boolean).join(' · '))}</div></td>
                 <td class="px-4 py-3">${item.results.density.toFixed(3)}</td>
                 <td class="px-4 py-3 font-bold text-blue-600">${item.results.standardThickness.toFixed(1)}</td>
                 <td class="px-4 py-3 text-xs text-gray-500"><button class="view-photos">${imgCount} 张</button></td>
